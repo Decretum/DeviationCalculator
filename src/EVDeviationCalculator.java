@@ -62,14 +62,15 @@ public class EVDeviationCalculator {
     }
 
     public static void main(String[] args) throws Exception {
-        BufferedReader bufferedReader = new BufferedReader(new FileReader("input/ev_responses.txt"));
         HashMap<String, Integer> scores = new HashMap<>();
-        String line = bufferedReader.readLine();
-        while (line != null && !line.isEmpty()) {
-            String name = line;
-            int score = calculateDeviation(bufferedReader.readLine());
-            scores.put(name, score);
-            line = bufferedReader.readLine();
+        try (BufferedReader bufferedReader = new BufferedReader(new FileReader("input/ev_responses.txt"))) {
+            String line = bufferedReader.readLine();
+            while (line != null && !line.isEmpty()) {
+                String name = line;
+                int score = calculateDeviation(bufferedReader.readLine());
+                scores.put(name, score);
+                line = bufferedReader.readLine();
+            }
         }
 
         printSortedAscending(scores);

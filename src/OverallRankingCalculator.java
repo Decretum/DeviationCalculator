@@ -17,21 +17,21 @@ public class OverallRankingCalculator {
     }
 
     public static void main(String[] args) throws Exception {
-        BufferedReader bufferedReader = new BufferedReader(new FileReader("input/overall_rankings.txt"));
         HashMap<String, Integer> scores = new HashMap<>();
-
-        String line = bufferedReader.readLine();
-        while (line != null && !line.isEmpty()) {
-            String name = line;
-            String placing = bufferedReader.readLine();
-            String[] placings = placing.split(" ");
-            int totalScore = 0;
-            for (int x = 0; x < placings.length; x++) {
-                int score = PLACING_TO_SCORE_MAP[Integer.parseInt(placings[x])];
-                totalScore += score;
+        try (BufferedReader bufferedReader = new BufferedReader(new FileReader("input/overall_rankings.txt"))) {
+            String line = bufferedReader.readLine();
+            while (line != null && !line.isEmpty()) {
+                String name = line;
+                String placing = bufferedReader.readLine();
+                String[] placings = placing.split(" ");
+                int totalScore = 0;
+                for (int x = 0; x < placings.length; x++) {
+                    int score = PLACING_TO_SCORE_MAP[Integer.parseInt(placings[x])];
+                    totalScore += score;
+                }
+                scores.put(name, totalScore);
+                line = bufferedReader.readLine();
             }
-            scores.put(name, totalScore);
-            line = bufferedReader.readLine();
         }
 
         printSortedDescending(scores);
