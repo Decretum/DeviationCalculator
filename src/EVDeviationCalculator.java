@@ -7,20 +7,12 @@ public class EVDeviationCalculator {
 
     private static final String SOLUTION = "12 13 7 9 10 11 14 5 15 3 2 8 4 16 1 6";
 
-    private static int calculateDeviation(String sequence) {
+    private static int calculateDeviation(String sequence, Map<String, Integer> sMap, int solutionLength) {
+        if (sequence == null || sequence.isEmpty()) {
+            throw new RuntimeException("Empty or null sequence");
+        }
         String[] pieces = sequence.split(" ");
-        validateInput(pieces);
-
-        String[] solution = SOLUTION.split(" ");
-        HashMap<String, Integer> iMap = new HashMap<>();
-        HashMap<String, Integer> sMap = new HashMap<>();
-
-        for (int x = 0; x < pieces.length; x++) {
-            iMap.put(pieces[x], x);
-        }
-        for (int x = 0; x < solution.length; x++) {
-            sMap.put(solution[x], x);
-        }
+        validateInput(pieces, sMap);
 
         int totalDeviation = 0;
 
@@ -28,22 +20,22 @@ public class EVDeviationCalculator {
         for (int x = 0; x < 3; x++) {
             String guessedFastestCar = pieces[x];
             int guessedPosition = x;
-            int actualPosition = sMap.get(guessedFastestCar);
+            Integer actualPosition = sMap.get(guessedFastestCar);
             totalDeviation += Math.abs(guessedPosition - actualPosition);
         }
 
         // Slowest cars
         for (int x = 0; x < 3; x++) {
             String guessedSlowestCar = pieces[pieces.length - 3 + x];
-            int guessedPosition = solution.length - 1 - x;
-            int actualPosition = sMap.get(guessedSlowestCar);
+            int guessedPosition = solutionLength - 1 - x;
+            Integer actualPosition = sMap.get(guessedSlowestCar);
             totalDeviation += Math.abs(guessedPosition - actualPosition);
         }
 
         return totalDeviation;
     }
 
-    private static void validateInput(String[] pieces) {
+    private static void validateInput(String[] pieces, Map<String, Integer> sMap) {
         if (pieces.length != 6) {
             throw new RuntimeException("Invalid input - expected 6 sequence elements but only found " + pieces.length);
         }
@@ -54,24 +46,39 @@ public class EVDeviationCalculator {
             } catch (NumberFormatException nfe) {
                 throw new RuntimeException("Invalid number in input: " + piece);
             }
+            if (!sMap.containsKey(piece)) {
+                throw new RuntimeException("Car number " + piece + " not found in solution");
+            }
         }
     }
 
     private static void printSortedAscending(HashMap<String, Integer> scores) {
-        scores.entrySet().stream().sorted(Map.Entry.comparingByValue()).forEach(entry -> System.out.println(entry.getKey() + ": " + entry.getValue()));
+        scores.entrySet().stream()
+                .sorted(Map.Entry.comparingByValue())
+                .forEach(entry -> System.out.println(entry.getKey() + ": " + entry.getValue()));
     }
 
     public static void main(String[] args) throws Exception {
-        BufferedReader bufferedReader = new BufferedReader(new FileReader("input/ev_responses.txt"));
-        HashMap<String, Integer> scores = new HashMap<>();
-        String line = bufferedReader.readLine();
-        while (line != null && !line.isEmpty()) {
-            String name = line;
-            int score = calculateDeviation(bufferedReader.readLine());
-            scores.put(name, score);
-            line = bufferedReader.readLine();
+        String[] solution = SOLUTION.split(" ");
+        Map<String, Integer> sMap = new HashMap<>();
+        for (int x = 0; x < solution.length; x++) {
+            sMap.put(solution[x], x);
         }
 
-        printSortedAscending(scores);
+        try (BufferedReader bufferedReader = new BufferedReader(new FileReader("input/ev_responses.txt"))) {
+            HashMap<String, Integer> scores = new HashMap<>();
+            String name;
+            while ((name = bufferedReader.readLine()) != null) {
+                if (name.isEmpty()) continue;
+                String sequence = bufferedReader.readLine();
+                try {
+                    int score = calculateDeviation(sequence, sMap, solution.length);
+                    scores.put(name, score);
+                } catch (Exception e) {
+                    System.err.println("Error calculating score for " + name + ": " + e.getMessage());
+                }
+            }
+            printSortedAscending(scores);
+        }
     }
 }
