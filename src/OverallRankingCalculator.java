@@ -17,21 +17,31 @@ public class OverallRankingCalculator {
     }
 
     public static void main(String[] args) throws Exception {
-        BufferedReader bufferedReader = new BufferedReader(new FileReader("input/overall_rankings.txt"));
         HashMap<String, Integer> scores = new HashMap<>();
 
-        String line = bufferedReader.readLine();
-        while (line != null && !line.isEmpty()) {
-            String name = line;
-            String placing = bufferedReader.readLine();
-            String[] placings = placing.split(" ");
-            int totalScore = 0;
-            for (int x = 0; x < placings.length; x++) {
-                int score = PLACING_TO_SCORE_MAP[Integer.parseInt(placings[x])];
-                totalScore += score;
+        try (BufferedReader bufferedReader = new BufferedReader(new FileReader("input/overall_rankings.txt"))) {
+            String name;
+            while ((name = bufferedReader.readLine()) != null) {
+                if (name.isEmpty()) continue;
+                String placingLine = bufferedReader.readLine();
+                if (placingLine == null) {
+                    System.err.println("Warning: Missing rankings for " + name);
+                    break;
+                }
+                String[] placings = placingLine.split(" ");
+                int totalScore = 0;
+                for (String placing : placings) {
+                    try {
+                        int rank = Integer.parseInt(placing);
+                        if (rank >= 1 && rank < PLACING_TO_SCORE_MAP.length) {
+                            totalScore += PLACING_TO_SCORE_MAP[rank];
+                        }
+                    } catch (NumberFormatException e) {
+                        System.err.println("Warning: Invalid ranking '" + placing + "' for " + name);
+                    }
+                }
+                scores.put(name, totalScore);
             }
-            scores.put(name, totalScore);
-            line = bufferedReader.readLine();
         }
 
         printSortedDescending(scores);
